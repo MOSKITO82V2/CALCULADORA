@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3498db">
+    <meta name="description" content="Calculadora de costos para trabajos láser con envío de presupuestos por WhatsApp">
+    <meta name="keywords" content="láser, costos, presupuestos, MDF, WhatsApp, calculadora">
+    <meta name="author" content="Ballesteros Ivan Nahuel">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%2325D366%22 /><circle cx=%2230%22 cy=%2230%22 r=%2220%22 fill=%22%233498db%22 /></svg>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%2325D366%22 /><circle cx=%2230%22 cy=%2230%22 r=%2220%22 fill=%22%233498db%22 /></svg>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Costos Láser">
+    
+    <title>Planilla de Costos Láser</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #ff6b6b;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gray: #7f8c8d;
+            --light-gray: #ecf0f1;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            flex: 1;
+        }
+        
+        header {
+            background: linear-gradient(120deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .user-section {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-welcome {
+            font-size: 0.9rem;
+        }
+        
+        .user-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .contact-banner {
+            background: linear-gradient(120deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+        }
+        
+        h3 {
+            font-size: 1.2rem;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--light-gray);
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .input-with-icon input {
+            padding-left: 40px;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-whatsapp {
+            background: #25D366;
+        }
+        
+        .btn-whatsapp:hover {
+            background: #128C7E;
+        }
+        
+        .btn-payment {
+            background: #009ee3;
+        }
+        
+        .btn-payment:hover {
+            background: #007ab7;
+        }
+        
+        .btn-calculate {
+            background: var(--secondary);
+        }
+        
+        .btn-calculate:hover {
+            background: #1c2833;
+        }
+        
+        .btn-mp {
+            background: #009ee3;
+        }
+        
+        .btn-mp:hover {
+            background: #007ab7;
+        }
+        
+        .btn-bizum {
+            background: linear-gradient(135deg, #00a3ff 0%, #0066cc 100%);
+        }
+        
+        .btn-bizum:hover {
+            background: linear-gradient(135deg, #0088dd 0%, #004d99 100%);
+        }
+        
+        .btn-vectors {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+        }
+        
+        .btn-vectors:hover {
+            background: linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%);
+        }
+        
+        .btn-login {
+            background: var(--success);
+        }
+        
+        .btn-login:hover {
+            background: #27ae60;
+        }
+        
+        .btn-logout {
+            background: var(--accent);
+        }
+        
+        .btn-logout:hover {
+            background: #e74c3c;
+        }
+        
+        .btn-install {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .btn-install:hover {
+            background: linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%);
+        }
+        
+        .results-section {
+            margin-top: 10px;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.95rem;
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .total-row {
+            background-color: var(--light);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .support-section {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .whatsapp-section {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .whatsapp-icon {
+            font-size: 2.5rem;
+            color: #25D366;
+            margin-bottom: 12px;
+        }
+        
+        .support-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        
+        .highlight {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .material-info {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .info-title {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .material-editable {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .material-editable:last-child {
+            border-bottom: none;
+        }
+        
+        .material-values {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .material-values input {
+            width: 80px;
+            padding: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .material-dimensions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .material-dimensions input {
+            width: 60px;
+            padding: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .material-label {
+            min-width: 80px;
+            font-weight: 600;
+        }
+        
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        
+        .payment-label {
+            font-weight: 600;
+            margin-top: 12px;
+            color: var(--secondary);
+            font-size: 0.95rem;
+        }
+        
+        .design-note {
+            font-size: 0.85rem;
+            color: #e65100;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .other-material-section {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .other-material-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .visitor-counter {
+            text-align: center;
+            padding: 15px;
+            background: var(--light);
+            border-top: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+            color: var(--gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .mercadopago-container {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .alias-section {
+            background-color: #e8f4ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        
+        .alias-section h4 {
+            color: #0066cc;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .alias-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .alias-text {
+            font-weight: 500;
+        }
+        
+        .bizum-info {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            text-align: left;
+            border-left: 4px solid #0066cc;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bizum-info h3 {
+            color: #0066cc;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .bizum-info h3 i {
+            margin-right: 10px;
+        }
+        
+        .info-item {
+            margin-bottom: 12px;
+            display: flex;
+        }
+        
+        .info-item strong {
+            min-width: 90px;
+            display: inline-block;
+            color: #495057;
+        }
+        
+        .info-item span {
+            color: #212529;
+            font-weight: 500;
+        }
+        
+        .copy-btn {
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            margin-left: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .copy-btn:hover {
+            background: #dee2e6;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4ff;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            color: #004d99;
+        }
+        
+        .instructions h4 {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h4 i {
+            margin-right: 8px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            background: var(--secondary);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .designer-info {
+            font-weight: 600;
+        }
+        
+        .contact-link {
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .contact-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .login-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .login-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+        
+        .login-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            margin-bottom: -2px;
+        }
+        
+        .login-form {
+            display: none;
+        }
+        
+        .login-form.active {
+            display: block;
+        }
+        
+        .profile-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .profile-section.active {
+            display: block;
+        }
+        
+        .pwa-install-section {
+            background: #e8f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .pwa-install-section h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 1200px;
+                border-radius: 15px;
+            }
+            
+            header {
+                padding: 25px;
+            }
+            
+            .contact-banner {
+                padding: 15px;
+                flex-direction: row;
+                justify-content: space-around;
+            }
+            
+            .content {
+                padding: 25px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 25px;
+            }
+            
+            .card {
+                padding: 25px;
+                border-radius: 12px;
+            }
+            
+            .btn {
+                width: auto;
+                margin-top: 0;
+            }
+            
+            .payment-options {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .mercadopago-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .footer-content {
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-section">
+                <span class="user-welcome" id="userWelcome">Invitado</span>
+                <button class="user-btn" id="userMenuBtn">
+                    <i class="fas fa-user"></i>
+                </button>
+            </div>
+            <h1>Planilla de Costos Láser</h1>
+            <p class="subtitle">Calcula y envía presupuestos por WhatsApp</p>
+        </header>
+        
+        <div class="contact-banner">
+            <div class="contact-info">
+                <h3>¿Necesitas ayuda o tienes preguntas?</h3>
+                <p>Comunícate directamente por WhatsApp</p>
+            </div>
+            <a href="https://wa.me/541138122269?text=Hola!%20Te%20contacto%20desde%20la%20Calculadora%20de%20Costos%20Láser" class="btn btn-whatsapp" target="_blank">
+                <i class="fab fa-whatsapp"></i> Contactar
+            </a>
+        </div>
+        
+        <div class="content">
+            <div>
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-cog"></i> Parámetros Principales</h2>
+                    <div class="form-group">
+                        <label for="minuteCost">Costo por minuto láser ($)</label>
+                        <input type="number" id="minuteCost" value="1200" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="laserTime">Tiempo de láser (minutos)</label>
+                        <input type="number" id="laserTime" value="10" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="materialType">Tipo de Material</label>
+                        <select id="materialType">
+                            <option value="mdf3mm">MDF 3mm</option>
+                            <option value="mdf5mm">MDF 5mm</option>
+                            <option value="mdf9mm">MDF 9mm</option>
+                            <option value="other">Otro material</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="width">Ancho del trabajo (cm)</label>
+                        <input type="number" id="width" value="20" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="length">Largo del trabajo (cm)</label>
+                        <input type="number" id="length" value="100" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="profitPercentage">Porcentaje de ganancia (%)</label>
+                        <input type="number" id="profitPercentage" value="5" step="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="designTime">Tiempo de diseño (minutos)</label>
+                        <input type="number" id="designTime" value="0" step="0.1" min="0">
+                    </div>
+                    <p class="design-note">Valor diseño: $400 por minuto</p>
+                    
+                    <div class="other-material-section" id="otherMaterialSection" style="display: none;">
+                        <div class="other-material-title">Especificaciones del material personalizado</div>
+                        <div class="form-group">
+                            <label for="materialWidth">Ancho del material (cm)</label>
+                            <input type="number" id="materialWidth" value="260" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="materialHeight">Alto del material (cm)</label>
+                            <input type="number" id="materialHeight" value="183" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="materialPrice">Precio del material ($)</label>
+                            <input type="number" id="materialPrice" value="17000" step="1">
+                        </div>
+                    </div>
+                    
+                    <button id="calculateBtn" class="btn btn-calculate"><i class="fas fa-calculator"></i> Calcular Costos</button>
+                    <button id="saveSettingsBtn" class="btn btn-login"><i class="fas fa-save"></i> Guardar Configuración</button>
+                </div>
+                
+                <div class="material-info">
+                    <h3 class="info-title"><i class="fas fa-info-circle"></i> Información de Materiales (Editable)</h3>
+                    
+                    <div class="material-editable">
+                        <span class="material-label">MDF 3mm:</span>
+                        <div class="material-dimensions">
+                            <input type="number" id="mdf3mmWidth" value="260" step="0.1" title="Ancho de la placa">
+                            <span>x</span>
+                            <input type="number" id="mdf3mmHeight" value="183" step="0.1" title="Alto de la placa">
+                            <span>cm</span>
+                        </div>
+                        <div class="material-values">
+                            <span>$</span>
+                            <input type="number" id="mdf3mmPrice" value="17000" step="1" title="Precio de la placa">
+                        </div>
+                    </div>
+                    
+                    <div class="material-editable">
+                        <span class="material-label">MDF 5mm:</span>
+                        <div class="material-dimensions">
+                            <input type="number" id="mdf5mmWidth" value="260" step="0.1" title="Ancho de la placa">
+                            <span>x</span>
+                            <input type="number" id="mdf5mmHeight" value="183" step="0.1" title="Alto de la placa">
+                            <span>cm</span>
+                        </div>
+                        <div class="material-values">
+                            <span>$</span>
+                            <input type="number" id="mdf5mmPrice" value="22000" step="1" title="Precio de la placa">
+                        </div>
+                    </div>
+                    
+                    <div class="material-editable">
+                        <span class="material-label">MDF 9mm:</span>
+                        <div class="material-dimensions">
+                            <input type="number" id="mdf9mmWidth" value="260" step="0.1" title="Ancho de la placa">
+                            <span>x</span>
+                            <input type="number" id="mdf9mmHeight" value="183" step="0.1" title="Alto de la placa">
+                            <span>cm</span>
+                        </div>
+                        <div class="material-values">
+                            <span>$</span>
+                            <input type="number" id="mdf9mmPrice" value="27000" step="1" title="Precio de la placa">
+                        </div>
+                    </div>
+                    
+                    <button id="updateMaterialBtn" class="btn" style="margin-top: 15px;">
+                        <i class="fas fa-sync-alt"></i> Actualizar Precios y Medidas
+                    </button>
+                </div>
+                
+                <div class="profile-section" id="profileSection">
+                    <h3 class="info-title"><i class="fas fa-user-cog"></i> Configuración de Perfil</h3>
+                    <div class="form-group">
+                        <label for="profileName">Nombre del perfil</label>
+                        <input type="text" id="profileName" placeholder="Mi configuración">
+                    </div>
+                    <button id="saveProfileBtn" class="btn btn-login">
+                        <i class="fas fa-save"></i> Guardar como nuevo perfil
+                    </button>
+                    <div class="form-group">
+                        <label for="loadProfile">Cargar perfil existente</label>
+                        <select id="loadProfile">
+                            <option value="">Seleccionar perfil</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="card">
+                    <h2 class="card-title"><i class="fas fa-receipt"></i> Resultados</h2>
+                    <div class="results-section">
+                        <div class="result-row">
+                            <span class="result-label">Costo de tiempo láser:</span>
+                            <span class="result-value" id="laserCost">$12000.00</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Área de material (cm²):</span>
+                            <span class="result-value" id="materialArea">2000.00</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Costo de material:</span>
+                            <span class="result-value" id="materialCost">$714.59</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Costo de material + ganancia:</span>
+                            <span class="result-value" id="materialWithProfit">$750.32</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Costo de diseño:</span>
+                            <span class="result-value" id="designCost">$0.00</span>
+                        </div>
+                        <div class="total-row">
+                            <span>TOTAL:</span>
+                            <span id="totalCost">$12750.32</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="whatsapp-section">
+                    <div class="whatsapp-icon">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <h3>Enviar presupuesto por WhatsApp</h3>
+                    <p>Ingresa el número con código de país (ej: +5491112345678)</p>
+                    
+                    <div class="form-group">
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" id="whatsappNumber" placeholder="Número de WhatsApp">
+                        </div>
+                    </div>
+                    
+                    <button id="whatsappBtn" class="btn btn-whatsapp">
+                        <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
+                    </button>
+                </div>
+                
+                <div class="support-section">
+                    <div class="support-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h3>¿Te gusta esta herramienta?</h3>
+                    <p>Apoya el proyecto con tu contribución</p>
+                    
+                    <div class="payment-label">Formas de pago:</div>
+                    <div class="payment-options">
+                        <a href="https://www.paypal.com/donate/?hosted_button_id=LG3A5MDNHXA8S" class="btn btn-payment" target="_blank">
+                            <i class="fab fa-paypal"></i> PayPal
+                        </a>
+                    </div>
+                    
+                    <div class="payment-label" style="margin-top: 20px;">MercadoPago:</div>
+                    <div class="mercadopago-container">
+                        <a href="https://mpago.la/19wve6D" class="btn btn-mp" target="_blank">
+                            <i class="fas fa-money-bill-wave"></i> Donar $5000
+                        </a>
+                        <a href="https://mpago.la/2dnvUH5" class="btn btn-mp" target="_blank">
+                            <i class="fas fa-money-bill-wave"></i> Donar $3000
+                        </a>
+                        <a href="https://mpago.la/19yRsTZ" class="btn btn-mp" target="_blank">
+                            <i class="fas fa-money-bill-wave"></i> Donar $1000
+                        </a>
+                    </div>
+                    
+                    <div class="alias-section">
+                        <h4><i class="fas fa-wallet"></i> Para otros montos:</h4>
+                        <div class="alias-info">
+                            <span class="alias-text">Alias de MercadoPago:</span>
+                            <span id="aliasText">vectores.clases.mp</span>
+                            <button class="copy-btn" onclick="copiarTexto('aliasText')">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                        <p class="design-note">Puedes transferir cualquier monto usando este alias</p>
+                    </div>
+                    
+                    <div class="payment-label" style="margin-top: 20px;">Bizum:</div>
+                    <button class="btn btn-bizum" onclick="mostrarBizum()">
+                        <i class="fas fa-hand-holding-heart"></i> Donar por Bizum
+                    </button>
+                    
+                    <div id="bizumInfo" class="bizum-info">
+                        <h3><i class="fas fa-mobile-alt"></i> Datos para donar</h3>
+                        
+                        <div class="info-item">
+                            <strong>Teléfono:</strong>
+                            <span id="phoneText">+34 644 69 26 35</span>
+                            <button class="copy-btn" onclick="copiarTexto('phoneText')">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                        
+                        <div class="info-item">
+                            <strong>Concepto:</strong>
+                            <span id="conceptText">Donación Web</span>
+                            <button class="copy-btn" onclick="copiarTexto('conceptText')">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h4><i class="fas fa-info-circle"></i> Cómo donar</h4>
+                        <ol>
+                            <li>Abre la app de tu banco</li>
+                            <li>Selecciona la opción Bizum</li>
+                            <li>Ingresa nuestro número y el concepto</li>
+                            <li>Confirma la operación</li>
+                        </ol>
+                    </div>
+
+                    <div class="payment-label" style="margin-top: 20px;">Recursos útiles:</div>
+                    <a href="vectores.html" class="btn btn-vectors">
+                        <i class="fas fa-shapes"></i> Páginas de vectores
+                    </a>
+                </div>
+                
+                <div class="pwa-install-section">
+                    <h4><i class="fas fa-mobile-alt"></i> Instalar App</h4>
+                    <p>Instala esta aplicación en tu celular para usarla sin conexión</p>
+                    <button id="installBtn" class="btn btn-install">
+                        <i class="fas fa-download"></i> Instalar App
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visitor-counter">
+            <i class="fas fa-eye"></i>
+            <span id="visitCount">1</span> visitas
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="designer-info">
+                    Diseñado por Ballesteros Ivan Nahuel
+                </div>
+                <a href="https://wa.me/541138122269" class="contact-link" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Contactar por WhatsApp
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <div class="login-modal" id="loginModal">
+        <div class="login-content">
+            <div class="login-tabs">
+                <div class="login-tab active" data-tab="login">Iniciar Sesión</div>
+                <div class="login-tab" data-tab="register">Registrarse</div>
+            </div>
+            
+            <div class="login-form active" id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="Tu email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="Tu contraseña">
+                </div>
+                <button class="btn btn-login" id="loginBtn">Iniciar Sesión</button>
+            </div>
+            
+            <div class="login-form" id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Nombre</label>
+                    <input type="text" id="registerName" placeholder="Tu nombre">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="Tu email">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input type="password" id="registerPassword" placeholder="Crea una contraseña">
+                </div>
+                <button class="btn btn-login" id="registerBtn">Registrarse</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de usuarios y perfiles
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('laserCalculatorUsers')) || {};
+        let profiles = JSON.parse(localStorage.getItem('laserCalculatorProfiles')) || {};
+        
+        // Variables para PWA
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar elementos de la interfaz
+            const calculateBtn = document.getElementById('calculateBtn');
+            const whatsappBtn = document.getElementById('whatsappBtn');
+            const updateMaterialBtn = document.getElementById('updateMaterialBtn');
+            const materialTypeSelect = document.getElementById('materialType');
+            const otherMaterialSection = document.getElementById('otherMaterialSection');
+            const userMenuBtn = document.getElementById('userMenuBtn');
+            const loginModal = document.getElementById('loginModal');
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const loginTabs = document.querySelectorAll('.login-tab');
+            const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+            const saveProfileBtn = document.getElementById('saveProfileBtn');
+            const loadProfileSelect = document.getElementById('loadProfile');
+            const profileSection = document.getElementById('profileSection');
+            
+            // Event Listeners
+            calculateBtn.addEventListener('click', calculateCosts);
+            whatsappBtn.addEventListener('click', sendWhatsApp);
+            updateMaterialBtn.addEventListener('click', updateMaterialPrices);
+            userMenuBtn.addEventListener('click', toggleUserMenu);
+            loginBtn.addEventListener('click', loginUser);
+            registerBtn.addEventListener('click', registerUser);
+            saveSettingsBtn.addEventListener('click', saveUserSettings);
+            saveProfileBtn.addEventListener('click', saveProfile);
+            loadProfileSelect.addEventListener('change', loadProfile);
+            
+            loginTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    switchLoginTab(tabName);
+                });
+            });
+            
+            // Mostrar/ocultar sección de otro material
+            materialTypeSelect.addEventListener('change', function() {
+                if (this.value === 'other') {
+                    otherMaterialSection.style.display = 'block';
+                } else {
+                    otherMaterialSection.style.display = 'none';
+                }
+                calculateCosts();
+            });
+            
+            // Calcular automáticamente al cambiar cualquier valor
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateCosts);
+            });
+            
+            // Inicializar
+            updateVisitorCounter();
+            calculateCosts();
+            checkLoggedInUser();
+            loadProfilesList();
+            
+            // PWA - Eventos de instalación
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // Prevenir que el mini-infobar aparezca en mobile
+                e.preventDefault();
+                // Guardar el evento para que pueda ser activado después
+                deferredPrompt = e;
+                // Mostrar el botón de instalación
+                installBtn.style.display = 'flex';
+            });
+            
+            installBtn.addEventListener('click', installPWA);
+            
+            // Mostrar el botón de instalación si la app ya está instalada
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                installBtn.textContent = 'App Instalada';
+                installBtn.disabled = true;
+            }
+        });
+        
+        // Función para instalar la PWA
+        function installPWA() {
+            if (deferredPrompt) {
+                // Mostrar el prompt de instalación
+                deferredPrompt.prompt();
+                
+                // Esperar a que el usuario responda al prompt
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Usuario aceptó la instalación');
+                        installBtn.textContent = 'App Instalada';
+                        installBtn.disabled = true;
+                    } else {
+                        console.log('Usuario rechazó la instalación');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+        
+        function toggleUserMenu() {
+            if (currentUser) {
+                // Mostrar opciones para usuario logueado
+                const logout = confirm("¿Deseas cerrar sesión?");
+                if (logout) {
+                    currentUser = null;
+                    document.getElementById('userWelcome').textContent = 'Invitado';
+                    profileSection.classList.remove('active');
+                    alert('Sesión cerrada correctamente');
+                }
+            } else {
+                // Mostrar modal de login
+                document.getElementById('loginModal').style.display = 'flex';
+            }
+        }
+        
+        function switchLoginTab(tabName) {
+            document.querySelectorAll('.login-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.login-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            document.querySelector(`.login-tab[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}Form`).classList.add('active');
+        }
+        
+        function registerUser() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (!name || !email || !password) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            if (users[email]) {
+                alert('Este email ya está registrado');
+                return;
+            }
+            
+            users[email] = {
+                name: name,
+                password: password,
+                settings: getDefaultSettings()
+            };
+            
+            localStorage.setItem('laserCalculatorUsers', JSON.stringify(users));
+            alert('Usuario registrado correctamente. Ahora puedes iniciar sesión.');
+            switchLoginTab('login');
+        }
+        
+        function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            if (!users[email] || users[email].password !== password) {
+                alert('Email o contraseña incorrectos');
+                return;
+            }
+            
+            currentUser = email;
+            document.getElementById('userWelcome').textContent = users[email].name;
+            document.getElementById('loginModal').style.display = 'none';
+            profileSection.classList.add('active');
+            
+            // Cargar configuración del usuario
+            loadUserSettings();
+            alert(`Bienvenido ${users[email].name}`);
+        }
+        
+        function getDefaultSettings() {
+            return {
+                minuteCost: 1200,
+                mdf3mmPrice: 17000,
+                mdf5mmPrice: 22000,
+                mdf9mmPrice: 27000,
+                mdf3mmWidth: 260,
+                mdf3mmHeight: 183,
+                mdf5mmWidth: 260,
+                mdf5mmHeight: 183,
+                mdf9mmWidth: 260,
+                mdf9mmHeight: 183,
+                materialWidth: 260,
+                materialHeight: 183,
+                materialPrice: 17000
+            };
+        }
+        
+        function loadUserSettings() {
+            if (!currentUser) return;
+            
+            const userSettings = users[currentUser].settings;
+            
+            document.getElementById('minuteCost').value = userSettings.minuteCost;
+            document.getElementById('mdf3mmPrice').value = userSettings.mdf3mmPrice;
+            document.getElementById('mdf5mmPrice').value = userSettings.mdf5mmPrice;
+            document.getElementById('mdf9mmPrice').value = userSettings.mdf9mmPrice;
+            document.getElementById('mdf3mmWidth').value = userSettings.mdf3mmWidth;
+            document.getElementById('mdf3mmHeight').value = userSettings.mdf3mmHeight;
+            document.getElementById('mdf5mmWidth').value = userSettings.mdf5mmWidth;
+            document.getElementById('mdf5mmHeight').value = userSettings.mdf5mmHeight;
+            document.getElementById('mdf9mmWidth').value = userSettings.mdf9mmWidth;
+            document.getElementById('mdf9mmHeight').value = userSettings.mdf9mmHeight;
+            document.getElementById('materialWidth').value = userSettings.materialWidth;
+            document.getElementById('materialHeight').value = userSettings.materialHeight;
+            document.getElementById('materialPrice').value = userSettings.materialPrice;
+            
+            calculateCosts();
+        }
+        
+        function saveUserSettings() {
+            if (!currentUser) {
+                alert('Debes iniciar sesión para guardar la configuración');
+                document.getElementById('loginModal').style.display = 'flex';
+                return;
+            }
+            
+            users[currentUser].settings = {
+                minuteCost: parseFloat(document.getElementById('minuteCost').value) || 0,
+                mdf3mmPrice: parseFloat(document.getElementById('mdf3mmPrice').value) || 0,
+                mdf5mmPrice: parseFloat(document.getElementById('mdf5mmPrice').value) || 0,
+                mdf9mmPrice: parseFloat(document.getElementById('mdf9mmPrice').value) || 0,
+                mdf3mmWidth: parseFloat(document.getElementById('mdf3mmWidth').value) || 0,
+                mdf3mmHeight: parseFloat(document.getElementById('mdf3mmHeight').value) || 0,
+                mdf5mmWidth: parseFloat(document.getElementById('mdf5mmWidth').value) || 0,
+                mdf5mmHeight: parseFloat(document.getElementById('mdf5mmHeight').value) || 0,
+                mdf9mmWidth: parseFloat(document.getElementById('mdf9mmWidth').value) || 0,
+                mdf9mmHeight: parseFloat(document.getElementById('mdf9mmHeight').value) || 0,
+                materialWidth: parseFloat(document.getElementById('materialWidth').value) || 0,
+                materialHeight: parseFloat(document.getElementById('materialHeight').value) || 0,
+                materialPrice: parseFloat(document.getElementById('materialPrice').value) || 0
+            };
+            
+            localStorage.setItem('laserCalculatorUsers', JSON.stringify(users));
+            alert('Configuración guardada correctamente');
+        }
+        
+        function saveProfile() {
+            if (!currentUser) {
+                alert('Debes iniciar sesión para guardar perfiles');
+                return;
+            }
+            
+            const profileName = document.getElementById('profileName').value;
+            if (!profileName) {
+                alert('Por favor ingresa un nombre para el perfil');
+                return;
+            }
+            
+            const profileKey = `${currentUser}_${profileName}`;
+            
+            profiles[profileKey] = {
+                minuteCost: parseFloat(document.getElementById('minuteCost').value) || 0,
+                mdf3mmPrice: parseFloat(document.getElementById('mdf3mmPrice').value) || 0,
+                mdf5mmPrice: parseFloat(document.getElementById('mdf5mmPrice').value) || 0,
+                mdf9mmPrice: parseFloat(document.getElementById('mdf9mmPrice').value) || 0,
+                mdf3mmWidth: parseFloat(document.getElementById('mdf3mmWidth').value) || 0,
+                mdf3mmHeight: parseFloat(document.getElementById('mdf3mmHeight').value) || 0,
+                mdf5mmWidth: parseFloat(document.getElementById('mdf5mmWidth').value) || 0,
+                mdf5mmHeight: parseFloat(document.getElementById('mdf5mmHeight').value) || 0,
+                mdf9mmWidth: parseFloat(document.getElementById('mdf9mmWidth').value) || 0,
+                mdf9mmHeight: parseFloat(document.getElementById('mdf9mmHeight').value) || 0,
+                materialWidth: parseFloat(document.getElementById('materialWidth').value) || 0,
+                materialHeight: parseFloat(document.getElementById('materialHeight').value) || 0,
+                materialPrice: parseFloat(document.getElementById('materialPrice').value) || 0
+            };
+            
+            localStorage.setItem('laserCalculatorProfiles', JSON.stringify(profiles));
+            alert(`Perfil "${profileName}" guardado correctamente`);
+            document.getElementById('profileName').value = '';
+            loadProfilesList();
+        }
+        
+        function loadProfilesList() {
+            if (!currentUser) return;
+            
+            const loadProfileSelect = document.getElementById('loadProfile');
+            loadProfileSelect.innerHTML = '<option value="">Seleccionar perfil</option>';
+            
+            for (const key in profiles) {
+                if (key.startsWith(currentUser + '_')) {
+                    const profileName = key.replace(currentUser + '_', '');
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = profileName;
+                    loadProfileSelect.appendChild(option);
+                }
+            }
+        }
+        
+        function loadProfile() {
+            const profileKey = document.getElementById('loadProfile').value;
+            if (!profileKey) return;
+            
+            const profile = profiles[profileKey];
+            if (!profile) return;
+            
+            document.getElementById('minuteCost').value = profile.minuteCost;
+            document.getElementById('mdf3mmPrice').value = profile.mdf3mmPrice;
+            document.getElementById('mdf5mmPrice').value = profile.mdf5mmPrice;
+            document.getElementById('mdf9mmPrice').value = profile.mdf9mmPrice;
+            document.getElementById('mdf3mmWidth').value = profile.mdf3mmWidth;
+            document.getElementById('mdf3mmHeight').value = profile.mdf3mmHeight;
+            document.getElementById('mdf5mmWidth').value = profile.mdf5mmWidth;
+            document.getElementById('mdf5mmHeight').value = profile.mdf5mmHeight;
+            document.getElementById('mdf9mmWidth').value = profile.mdf9mmWidth;
+            document.getElementById('mdf9mmHeight').value = profile.mdf9mmHeight;
+            document.getElementById('materialWidth').value = profile.materialWidth;
+            document.getElementById('materialHeight').value = profile.materialHeight;
+            document.getElementById('materialPrice').value = profile.materialPrice;
+            
+            calculateCosts();
+            alert('Perfil cargado correctamente');
+        }
+        
+        function checkLoggedInUser() {
+            // Verificar si hay un usuario en localStorage para auto-login
+            for (const email in users) {
+                if (localStorage.getItem('laserCalculatorRemember') === email) {
+                    currentUser = email;
+                    document.getElementById('userWelcome').textContent = users[email].name;
+                    profileSection.classList.add('active');
+                    loadUserSettings();
+                    break;
+                }
+            }
+        }
+        
+        function calculateCosts() {
+            // Obtener valores de entrada
+            const minuteCost = parseFloat(document.getElementById('minuteCost').value) || 0;
+            const laserTime = parseFloat(document.getElementById('laserTime').value) || 0;
+            const materialType = document.getElementById('materialType').value;
+            const width = parseFloat(document.getElementById('width').value) || 0;
+            const length = parseFloat(document.getElementById('length').value) || 0;
+            const profitPercentage = parseFloat(document.getElementById('profitPercentage').value) || 0;
+            const designTime = parseFloat(document.getElementById('designTime').value) || 0;
+            
+            // Calcular costo de material según el tipo seleccionado
+            let materialCostPerCm2;
+            let placaArea;
+            
+            if (materialType === 'mdf3mm') {
+                const materialWidth = parseFloat(document.getElementById('mdf3mmWidth').value) || 0;
+                const materialHeight = parseFloat(document.getElementById('mdf3mmHeight').value) || 0;
+                const materialPrice = parseFloat(document.getElementById('mdf3mmPrice').value) || 0;
+                placaArea = materialWidth * materialHeight;
+                materialCostPerCm2 = materialPrice / placaArea;
+            } else if (materialType === 'mdf5mm') {
+                const materialWidth = parseFloat(document.getElementById('mdf5mmWidth').value) || 0;
+                const materialHeight = parseFloat(document.getElementById('mdf5mmHeight').value) || 0;
+                const materialPrice = parseFloat(document.getElementById('mdf5mmPrice').value) || 0;
+                placaArea = materialWidth * materialHeight;
+                materialCostPerCm2 = materialPrice / placaArea;
+            } else if (materialType === 'mdf9mm') {
+                const materialWidth = parseFloat(document.getElementById('mdf9mmWidth').value) || 0;
+                const materialHeight = parseFloat(document.getElementById('mdf9mmHeight').value) || 0;
+                const materialPrice = parseFloat(document.getElementById('mdf9mmPrice').value) || 0;
+                placaArea = materialWidth * materialHeight;
+                materialCostPerCm2 = materialPrice / placaArea;
+            } else {
+                // Otro material: calcular según dimensiones y precio ingresados
+                const materialWidth = parseFloat(document.getElementById('materialWidth').value) || 0;
+                const materialHeight = parseFloat(document.getElementById('materialHeight').value) || 0;
+                const materialPrice = parseFloat(document.getElementById('materialPrice').value) || 0;
+                
+                if (materialWidth > 0 && materialHeight > 0 && materialPrice > 0) {
+                    placaArea = materialWidth * materialHeight;
+                    materialCostPerCm2 = materialPrice / placaArea;
+                } else {
+                    materialCostPerCm2 = 0;
+                }
+            }
+            
+            // Realizar cálculos
+            const laserCost = minuteCost * laserTime;
+            const materialArea = width * length;
+            const materialCost = materialArea * materialCostPerCm2;
+            const materialWithProfit = materialCost * (1 + profitPercentage / 100);
+            
+            // Calcular costo de diseño (minutos * 400)
+            const designCost = designTime * 400;
+            
+            const totalCost = laserCost + materialWithProfit + designCost;
+            
+            // Mostrar resultados
+            document.getElementById('laserCost').textContent = `$${laserCost.toFixed(2)}`;
+            document.getElementById('materialArea').textContent = materialArea.toFixed(2);
+            document.getElementById('materialCost').textContent = `$${materialCost.toFixed(2)}`;
+            document.getElementById('materialWithProfit').textContent = `$${materialWithProfit.toFixed(2)}`;
+            document.getElementById('designCost').textContent = `$${designCost.toFixed(2)}`;
+            document.getElementById('totalCost').textContent = `$${totalCost.toFixed(2)}`;
+        }
+        
+        function sendWhatsApp() {
+            const number = document.getElementById('whatsappNumber').value;
+            if (!number) {
+                alert('Por favor ingresa un número de WhatsApp');
+                return;
+            }
+            
+            const materialTypeSelect = document.getElementById('materialType');
+            let materialTypeText = materialTypeSelect.options[materialTypeSelect.selectedIndex].text;
+            
+            const designTime = document.getElementById('designTime').value || 0;
+            
+            let message = `Hola! Te envío el presupuesto para el trabajo de láser:%0A%0A` +
+                         `*Material:* ${materialTypeText}%0A` +
+                         `*Dimensiones:* ${document.getElementById('width').value} x ${document.getElementById('length').value} cm%0A` +
+                         `*Área utilizada:* ${document.getElementById('materialArea').textContent} cm²%0A` +
+                         `*Tiempo láser:* ${document.getElementById('laserTime').value} min%0A`;
+            
+            if (designTime > 0) {
+                message += `*Tiempo diseño:* ${designTime} min%0A`;
+            }
+            
+            message += `*Costo total:* ${document.getElementById('totalCost').textContent}%0A%0A` +
+                      `¿Te parece bien?`;
+            
+            window.open(`https://wa.me/${number}?text=${message}`, '_blank');
+        }
+        
+        function updateMaterialPrices() {
+            calculateCosts();
+            alert('Precios y medidas actualizados correctamente');
+        }
+        
+        function updateVisitorCounter() {
+            // Obtener el contador actual del localStorage o inicializarlo
+            let count = localStorage.getItem('visitCount') || 0;
+            count = parseInt(count) + 1;
+            
+            // Guardar el nuevo valor
+            localStorage.setItem('visitCount', count);
+            
+            // Actualizar el contador en la interfaz
+            document.getElementById('visitCount').textContent = count.toLocaleString();
+        }
+        
+        function mostrarBizum() {
+            const bizumInfo = document.getElementById('bizumInfo');
+            if (bizumInfo.style.display === 'block') {
+                bizumInfo.style.display = 'none';
+            } else {
+                bizumInfo.style.display = 'block';
+            }
+        }
+        
+        function copiarTexto(elementId) {
+            const element = document.getElementById(elementId);
+            const textToCopy = element.textContent;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = element.textContent;
+                element.textContent = '¡Copiado!';
+                
+                setTimeout(() => {
+                    element.textContent = originalText;
+                }, 1500);
+            }).catch(err => {
+                console.error('Error al copiar: ', err);
+            });
+        }
+    </script>
+</body>
+</html>

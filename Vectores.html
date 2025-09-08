@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Páginas de Vectores</title>
+    <!-- CDN actualizado de Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #ff6b6b;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gray: #7f8c8d;
+            --light-gray: #ecf0f1;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            flex: 1;
+        }
+        
+        header {
+            background: linear-gradient(120deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-3px);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 20px 15px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .vectors-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .vector-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: var(--light);
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            transition: all 0.3s;
+        }
+        
+        .vector-btn:hover {
+            background: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .featured-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(120deg, var(--accent) 0%, #ff8e8e 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .featured-btn::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0.2),
+                rgba(255, 255, 255, 0)
+            );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% {
+                left: -50%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        .featured-btn:hover {
+            background: linear-gradient(120deg, var(--accent) 0%, #ff7a7a 100%);
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+        
+        .featured-btn .vector-icon {
+            color: white;
+            font-size: 1.8rem;
+        }
+        
+        .featured-btn .vector-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .featured-btn .vector-url {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .featured-btn .external-icon {
+            color: white;
+        }
+        
+        .vector-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            width: 30px;
+            text-align: center;
+        }
+        
+        .vector-text {
+            flex: 1;
+        }
+        
+        .vector-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .vector-url {
+            font-size: 0.8rem;
+            color: var(--gray);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .external-icon {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            background: var(--secondary);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .designer-info {
+            font-weight: 600;
+        }
+        
+        .contact-link {
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .contact-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 1000px;
+                border-radius: 15px;
+            }
+            
+            header {
+                padding: 25px;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .card {
+                padding: 25px;
+                border-radius: 12px;
+            }
+            
+            .vectors-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a class="back-button" href="https://calculadoracostos.netlify.app/">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>Páginas de Vectores</h1>
+
+            <p class="subtitle">Recursos útiles para diseño láser</p>
+        </header>
+        
+        <div class="content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-bookmark"></i> Enlaces a páginas de vectores</h2>
+                
+                <div class="vectors-grid">
+                    <!-- Botón destacado que ocupa dos columnas -->
+                    <a href="lafabrica.html" class="vector-btn featured-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">La Fábrica de Vectores</div>
+                            <div class="vector-url">lafabricadevectores.com - Recursos premium para diseño</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://www.stanser.com/vectores/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">Stanser Vectores</div>
+                            <div class="vector-url">www.stanser.com/vectores/</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://3axis.co/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">3Axis</div>
+                            <div class="vector-url">3axis.co</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://www.ameede.com/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">Ameede</div>
+                            <div class="vector-url">www.ameede.com</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://dxfpatterns.com/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">DXF Patterns</div>
+                            <div class="vector-url">dxfpatterns.com</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://designscnc.com/#" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">Designs CNC</div>
+                            <div class="vector-url">designscnc.com</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://bibliotecadecorte.com/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">Biblioteca de Corte</div>
+                            <div class="vector-url">bibliotecadecorte.com</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="https://vectores.club/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">Vectores Club</div>
+                            <div class="vector-url">vectores.club</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                  
+                    <a href="https://www.freepatternsarea.com/" class="vector-btn" target="_blank">
+                        <div class="vector-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="vector-text">
+                            <div class="vector-name">Free Patterns Area</div>
+                            <div class="vector-url">www.freepatternsarea.com</div>
+                        </div>
+                        <div class="external-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-content">
+                <div class="designer-info">
+                   Web Diseñada por Ballesteros Ivan Nahuel
+                </div>
+                <a href="https://wa.me/541138122269" class="contact-link" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Contactar por WhatsApp
+                </a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda de Vectores</title>
+    <!-- CDN actualizado de Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #ff6b6b;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gray: #7f8c8d;
+            --light-gray: #ecf0f1;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            flex: 1;
+        }
+        
+        header {
+            background: linear-gradient(120deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-3px);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 20px 15px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Estilos para la tienda */
+        .shop-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .product-image-container {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        .product-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--secondary);
+        }
+        
+        .product-code {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .product-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+        
+        .add-to-cart {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .add-to-cart:hover {
+            background: #2980b9;
+        }
+        
+        /* Estilos para el carrito */
+        .cart-sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .cart-items {
+            margin: 15px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .cart-item-info {
+            flex-grow: 1;
+        }
+        
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-code {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .cart-item-price {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .remove-item {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+        
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 15px 0;
+            text-align: right;
+            padding-top: 10px;
+            border-top: 2px solid var(--light-gray);
+        }
+        
+        .checkout-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .checkout-btn:hover {
+            background: #27ae60;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            color: var(--gray);
+            padding: 20px;
+        }
+        
+        /* Estilos para el formulario de carga */
+        .upload-form {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .upload-btn:hover {
+            background: #2980b9;
+        }
+        
+        /* Botón para administradores */
+        .admin-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        /* Modal de autenticación */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+            text-align: center;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        footer {
+            background: var(--secondary);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .designer-info {
+            font-weight: 600;
+        }
+        
+        .contact-link {
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .contact-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 1200px;
+                border-radius: 15px;
+            }
+            
+            header {
+                padding: 25px;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .card {
+                padding: 25px;
+                border-radius: 12px;
+            }
+            
+            .shop-container {
+                flex-direction: row;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr 1fr;
+                flex: 2;
+            }
+            
+            .cart-sidebar {
+                flex: 1;
+                max-width: 350px;
+                position: sticky;
+                top: 20px;
+                align-self: flex-start;
+            }
+            
+            .footer-content {
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                gap: 20px;
+            }
+        }
+        
+        @media (min-width: 992px) {
+            .products-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a class="back-button" href="https://calculadoracostos.netlify.app/">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>Tienda de Vectores</h1>
+            <p class="subtitle">Compra los mejores vectores para diseño láser</p>
+        </header>
+        
+        <div class="content">
+            <!-- Formulario para agregar nuevos productos (oculto inicialmente) -->
+            <div class="card" id="upload-section" style="display: none;">
+                <h2 class="card-title"><i class="fas fa-plus-circle"></i> Agregar Nuevo Vector</h2>
+                <div class="upload-form" id="upload-form">
+                    <div class="form-group">
+                        <label for="product-name">Nombre del Vector</label>
+                        <input type="text" id="product-name" class="form-control" placeholder="Ej: Pack Navideño">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-code">Código</label>
+                        <input type="text" id="product-code" class="form-control" placeholder="Ej: LFV01">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Precio ($)</label>
+                        <input type="number" id="product-price" class="form-control" placeholder="Ej: 9.99" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-description">Descripción</label>
+                        <textarea id="product-description" class="form-control" placeholder="Describe el vector..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-image">Imagen del Vector</label>
+                        <input type="file" id="product-image" class="form-control" accept="image/*">
+                    </div>
+                    <button id="add-product-btn" class="upload-btn">
+                        <i class="fas fa-upload"></i> Agregar Producto
+                    </button>
+                </div>
+            </div>
+            
+            <div class="shop-container">
+                <div class="products-grid" id="products-container">
+                    <!-- Los productos se cargarán dinámicamente aquí -->
+                </div>
+                
+                <!-- Carrito de compras -->
+                <div class="cart-sidebar">
+                    <h2 class="card-title"><i class="fas fa-shopping-cart"></i> Carrito de Compras</h2>
+                    
+                    <div class="cart-items" id="cart-items">
+                        <div class="empty-cart">
+                            <i class="fas fa-shopping-cart" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                            <p>Tu carrito está vacío</p>
+                        </div>
+                    </div>
+                    
+                    <div class="cart-total">
+                        Total: $<span id="cart-total">0.00</span>
+                    </div>
+                    
+                    <button class="checkout-btn" id="checkout-btn">
+                        <i class="fab fa-whatsapp"></i> Completar pedido por WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Botón flotante para administradores -->
+        <button class="admin-btn" id="admin-btn">
+            <i class="fas fa-lock"></i>
+        </button>
+        
+        <!-- Modal de autenticación -->
+        <div class="modal" id="auth-modal">
+            <div class="modal-content">
+                <button class="modal-close" id="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2 class="modal-title">Acceso de Administrador</h2>
+                <div class="form-group">
+                    <label for="admin-password">Contraseña</label>
+                    <input type="password" id="admin-password" class="form-control" placeholder="Ingresa la contraseña">
+                </div>
+                <button id="login-btn" class="upload-btn">
+                    <i class="fas fa-sign-in-alt"></i> Ingresar
+                </button>
+                <p id="login-message" style="color: var(--accent); text-align: center; margin-top: 15px; display: none;">
+                    Contraseña incorrecta. Intenta nuevamente.
+                </p>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-content">
+                <div class="designer-info">
+                   Web Diseñada por Ballesteros Ivan Nahuel
+                </div>
+                <a href="https://wa.me/541138122269" class="contact-link" target="_blank">
+                    <i class="fab fa-whatsapp"></i> Contactar por WhatsApp
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar carrito y productos
+            let cart = [];
+            let products = [];
+            let isAdmin = false;
+            const adminPassword = "moskito"; // Contraseña para acceder al modo administrador
+            
+            const productsContainer = document.getElementById('products-container');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const addProductBtn = document.getElementById('add-product-btn');
+            const adminBtn = document.getElementById('admin-btn');
+            const authModal = document.getElementById('auth-modal');
+            const loginBtn = document.getElementById('login-btn');
+            const modalClose = document.getElementById('modal-close');
+            const adminPasswordInput = document.getElementById('admin-password');
+            const loginMessage = document.getElementById('login-message');
+            const uploadSection = document.getElementById('upload-section');
+            
+            // Cargar productos y carrito desde localStorage si existen
+            if (localStorage.getItem('vectorProducts')) {
+                products = JSON.parse(localStorage.getItem('vectorProducts'));
+                renderProducts();
+            } else {
+                // Productos de ejemplo
+                products = [
+                    {
+                        id: 1,
+                        name: "Pack Navideño",
+                        code: "LFV01",
+                        price: 9.99,
+                        description: "Pack de 10 vectores navideños para corte láser.",
+                        image: "https://placehold.co/600x400/3498db/white?text=Navidad"
+                    },
+                    {
+                        id: 2,
+                        name: "Diseños Florales",
+                        code: "LFV02",
+                        price: 12.99,
+                        description: "15 diseños florales para decoración y manualidades.",
+                        image: "https://placehold.co/600x400/e74c3c/white?text=Flores"
+                    },
+                    {
+                        id: 3,
+                        name: "Animales Siluetas",
+                        code: "LFV03",
+                        price: 14.99,
+                        description: "20 siluetas de animales para proyectos de corte.",
+                        image: "https://placehold.co/600x400/2ecc71/white?text=Animales"
+                    }
+                ];
+                saveProductsToLocalStorage();
+                renderProducts();
+            }
+            
+            if (localStorage.getItem('vectorCart')) {
+                cart = JSON.parse(localStorage.getItem('vectorCart'));
+                updateCart();
+            }
+            
+            // Agregar event listeners
+            addProductBtn.addEventListener('click', addNewProduct);
+            checkoutBtn.addEventListener('click', completeCheckout);
+            adminBtn.addEventListener('click', openAuthModal);
+            loginBtn.addEventListener('click', authenticateAdmin);
+            modalClose.addEventListener('click', closeAuthModal);
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            authModal.addEventListener('click', function(e) {
+                if (e.target === authModal) {
+                    closeAuthModal();
+                }
+            });
+            
+            // Función para abrir el modal de autenticación
+            function openAuthModal() {
+                authModal.style.display = 'flex';
+                adminPasswordInput.value = '';
+                loginMessage.style.display = 'none';
+            }
+            
+            // Función para cerrar el modal de autenticación
+            function closeAuthModal() {
+                authModal.style.display = 'none';
+            }
+            
+            // Función para autenticar administrador
+            function authenticateAdmin() {
+                if (adminPasswordInput.value === adminPassword) {
+                    isAdmin = true;
+                    authModal.style.display = 'none';
+                    uploadSection.style.display = 'block';
+                    adminBtn.innerHTML = '<i class="fas fa-unlock"></i>';
+                    adminBtn.style.background = 'var(--success)';
+                    alert('Modo administrador activado. Ahora puedes agregar nuevos productos.');
+                } else {
+                    loginMessage.style.display = 'block';
+                }
+            }
+            
+            // Función para agregar nuevo producto
+            function addNewProduct() {
+                if (!isAdmin) {
+                    alert('Debes iniciar sesión como administrador para agregar productos.');
+                    return;
+                }
+                
+                const name = document.getElementById('product-name').value;
+                const code = document.getElementById('product-code').value;
+                const price = parseFloat(document.getElementById('product-price').value);
+                const description = document.getElementById('product-description').value;
+                const imageInput = document.getElementById('product-image');
+                
+                if (!name || !code || !price || !imageInput.files[0]) {
+                    alert('Por favor, complete todos los campos obligatorios.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newProduct = {
+                        id: Date.now(), // ID único basado en timestamp
+                        name,
+                        code,
+                        price,
+                        description,
+                        image: e.target.result
+                    };
+                    
+                    products.push(newProduct);
+                    saveProductsToLocalStorage();
+                    renderProducts();
+                    
+                    // Limpiar formulario
+                    document.getElementById('product-name').value = '';
+                    document.getElementById('product-code').value = '';
+                    document.getElementById('product-price').value = '';
+                    document.getElementById('product-description').value = '';
+                    document.getElementById('product-image').value = '';
+                    
+                    alert('¡Producto agregado correctamente!');
+                };
+                
+                reader.readAsDataURL(imageInput.files[0]);
+            }
+            
+            // Función para renderizar productos
+            function renderProducts() {
+                productsContainer.innerHTML = '';
+                
+                products.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    productCard.innerHTML = `
+                        <div class="product-image-container">
+                            <img src="${product.image}" alt="${product.name}" class="product-image">
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">${product.name}</h3>
+                            <div class="product-code">Código: ${product.code}</div>
+                            <p>${product.description}</p>
+                            <div class="product-price">$${product.price.toFixed(2)}</div>
+                            <button class="add-to-cart" data-id="${product.id}">
+                                <i class="fas fa-cart-plus"></i> Agregar al carrito
+                            </button>
+                        </div>
+                    `;
+                    
+                    productsContainer.appendChild(productCard);
+                    
+                    // Agregar event listener al botón de agregar al carrito
+                    const addButton = productCard.querySelector('.add-to-cart');
+                    addButton.addEventListener('click', function() {
+                        addToCart(product.id);
+                    });
+                });
+            }
+            
+            // Función para agregar producto al carrito
+            function addToCart(productId) {
+                const product = products.find(p => p.id === productId);
+                
+                if (!product) return;
+                
+                const existingItem = cart.find(item => item.id === productId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        code: product.code,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                saveCartToLocalStorage();
+                
+                // Mostrar mensaje de confirmación
+                alert(`¡${product.name} agregado al carrito!`);
+            }
+            
+            // Función para eliminar producto del carrito
+            function removeFromCart(productId) {
+                cart = cart.filter(item => item.id !== productId);
+                updateCart();
+                saveCartToLocalStorage();
+            }
+            
+            // Función para actualizar la visualización del carrito
+            function updateCart() {
+                if (cart.length === 0) {
+                    cartItems.innerHTML = `
+                        <div class="empty-cart">
+                            <i class="fas fa-shopping-cart" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                            <p>Tu carrito está vacío</p>
+                        </div>
+                    `;
+                    cartTotal.textContent = '0.00';
+                    return;
+                }
+                
+                let itemsHTML = '';
+                let total = 0;
+                
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    itemsHTML += `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <div class="cart-item-title">${item.name}</div>
+                                <div class="cart-item-code">${item.code} x${item.quantity}</div>
+                            </div>
+                            <div class="cart-item-price">$${itemTotal.toFixed(2)}</div>
+                            <button class="remove-item" data-id="${item.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                cartItems.innerHTML = itemsHTML;
+                cartTotal.textContent = total.toFixed(2);
+                
+                // Agregar event listeners a los botones de eliminar
+                document.querySelectorAll('.remove-item').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.id);
+                        removeFromCart(id);
+                    });
+                });
+            }
+            
+            // Función para guardar productos en localStorage
+            function saveProductsToLocalStorage() {
+                localStorage.setItem('vectorProducts', JSON.stringify(products));
+            }
+            
+            // Función para guardar carrito en localStorage
+            function saveCartToLocalStorage() {
+                localStorage.setItem('vectorCart', JSON.stringify(cart));
+            }
+            
+            // Función para completar la compra
+            function completeCheckout() {
+                if (cart.length > 0) {
+                    sendWhatsAppOrder();
+                } else {
+                    alert('Tu carrito está vacío. Agrega algunos vectores antes de completar el pedido.');
+                }
+            }
+            
+            // Función para enviar pedido por WhatsApp
+            function sendWhatsAppOrder() {
+                let message = "¡Hola! Quiero hacer un pedido de los siguientes vectores:%0A%0A";
+                
+                cart.forEach(item => {
+                    message += `- ${item.name} (${item.code}) x${item.quantity} - $${(item.price * item.quantity).toFixed(2)}%0A`;
+                });
+                
+                message += `%0ATotal: $${cartTotal.textContent}%0A%0A`;
+                message += "Por favor, envíame los archivos y la información para realizar el pago.";
+                
+                const phoneNumber = "541138122269";
+                const whatsappURL = `https://wa.me/${phoneNumber}?text=${message}`;
+                
+                window.open(whatsappURL, '_blank');
+                
+                // Vaciar carrito después de enviar
+                cart = [];
+                updateCart();
+                saveCartToLocalStorage();
+            }
+        });
+    </script>
+</body>
+</html>
